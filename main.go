@@ -45,6 +45,9 @@ func main() {
 	lecturerService := service.NewLecturerService(repository.NewLecturerRepository(pool))
 	courseService := service.NewCourseService(repository.NewCourseRepository(pool))
 
+	// Lowongan: VacancyService juga butuh periodRepository untuk memeriksa status periode
+	vacancyService := service.NewVacancyService(repository.NewVacancyRepository(pool), periodRepository)
+
 	services := route.Services{
 		Auth:   authService,
 		Period: periodService,
@@ -53,6 +56,8 @@ func main() {
 		Student:      studentService,
 		Lecturer:     lecturerService,
 		Course:       courseService,
+
+		Vacancy: vacancyService,
 	}
 
 	app := config.NewApp(logger, pool, services, jwtSecret)

@@ -22,7 +22,9 @@ type Services struct {
 	Lecturer     *service.LecturerService
 	Course       *service.CourseService
 
-	// Vacancy     *service.VacancyService
+	// Lowongan
+	Vacancy *service.VacancyService
+
 	// Application *service.ApplicationService
 }
 
@@ -82,6 +84,15 @@ func Register(app *fiber.App, pool *pgxpool.Pool, s Services, authRequired fiber
 	students.Put("/:id", adminOrStudent, s.Student.Replace)
 	students.Patch("/:id", adminOrStudent, s.Student.Patch)
 	students.Delete("/:id", adminOrStudent, s.Student.Delete)
+
+	// Lowongan: semua role boleh membaca, dosen dan admin yang mengelola
+	vacancies := api.Group("/vacancies", authRequired, middleware.RequireJSON)
+	vacancies.Get("/", s.Vacancy.List)
+	vacancies.Get("/:id", s.Vacancy.Get)
+	vacancies.Post("/", adminOrLecturer, s.Vacancy.Create)
+	vacancies.Put("/:id", adminOrLecturer, s.Vacancy.Replace)
+	vacancies.Patch("/:id", adminOrLecturer, s.Vacancy.Patch)
+	vacancies.Delete("/:id", adminOrLecturer, s.Vacancy.Delete)
 }
 
 func healthCheck(pool *pgxpool.Pool) fiber.Handler {
