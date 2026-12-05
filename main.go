@@ -39,9 +39,20 @@ func main() {
 	periodRepository := repository.NewPeriodRepository(pool)
 	periodService := service.NewPeriodService(periodRepository)
 
+	// Akademik
+	studyProgramService := service.NewStudyProgramService(repository.NewStudyProgramRepository(pool))
+	studentService := service.NewStudentService(repository.NewStudentRepository(pool))
+	lecturerService := service.NewLecturerService(repository.NewLecturerRepository(pool))
+	courseService := service.NewCourseService(repository.NewCourseRepository(pool))
+
 	services := route.Services{
 		Auth:   authService,
 		Period: periodService,
+
+		StudyProgram: studyProgramService,
+		Student:      studentService,
+		Lecturer:     lecturerService,
+		Course:       courseService,
 	}
 
 	app := config.NewApp(logger, pool, services, jwtSecret)
