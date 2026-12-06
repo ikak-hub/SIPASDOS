@@ -20,10 +20,9 @@ type Services struct {
 	Student      *service.StudentService
 	Lecturer     *service.LecturerService
 	Course       *service.CourseService
-
 	Vacancy *service.VacancyService
-
-	// Application *service.ApplicationService
+	Application *service.ApplicationService
+	Selection   *service.SelectionService
 }
 
 func Register(app *fiber.App, pool *pgxpool.Pool, s Services, authRequired fiber.Handler) {
@@ -87,6 +86,20 @@ func Register(app *fiber.App, pool *pgxpool.Pool, s Services, authRequired fiber
 	vacancies.Put("/:id", adminOrLecturer, s.Vacancy.Replace)
 	vacancies.Patch("/:id", adminOrLecturer, s.Vacancy.Patch)
 	vacancies.Delete("/:id", adminOrLecturer, s.Vacancy.Delete)
+	api.Post("/vacancies/:id/applications", middleware.RequireJSON, s.Application.Apply)
+
+	applications := api.Group("/applications", middleware.RequireJSON)
+	applications.Get("/", s.Application.List)
+	applications.Get("/:id", s.Application.Get)
+	applications.Patch("/:id/status", s.Application.UpdateStatus)
+	applications.Post("/:id/interview", s.Selection.ScheduleInterview)
+	applications.Get("/:id/interview", s.Selection.GetInterview)
+	applications.Post("/:id/assessments", s.Selection.SubmitAssessment)
+	applications.Get("/:id/assessments", s.Selection.ListAssessments)
+
+	notifications := api.Group("/notifications")
+	notifications.Get("/", s.Selection.ListNotifications)
+	notifications.Patch("/:id/read", s.Selection.MarkNotificationRead)
 }
 
 func healthCheck(pool *pgxpool.Pool) fiber.Handler {
