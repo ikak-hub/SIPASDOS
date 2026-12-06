@@ -11,7 +11,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// LecturerRepository adalah kontrak akses data dosen.
 type LecturerRepository interface {
 	FindAll(ctx context.Context, q model.ListQuery) ([]model.Lecturer, int, error)
 	FindByID(ctx context.Context, id int) (model.Lecturer, error)
@@ -114,7 +113,6 @@ func (r *lecturerRepository) Create(ctx context.Context, l model.Lecturer) (mode
 	return created, nil
 }
 
-// Update tidak mengubah user_id: pemilik profil tetap sama.
 func (r *lecturerRepository) Update(ctx context.Context, l model.Lecturer) (model.Lecturer, error) {
 	updated, err := scanLecturer(r.pool.QueryRow(ctx,
 		`UPDATE lecturers SET nidn = $2, study_program_id = $3
@@ -134,7 +132,7 @@ func (r *lecturerRepository) Delete(ctx context.Context, id int) error {
 	tag, err := r.pool.Exec(ctx, "DELETE FROM lecturers WHERE id = $1", id)
 	if err != nil {
 		if pgErrorCode(err) == pgForeignKeyViolation {
-			return ErrInUse // masih punya lowongan atau penilaian
+			return ErrInUse
 		}
 		return err
 	}

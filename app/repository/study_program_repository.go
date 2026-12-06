@@ -11,7 +11,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// StudyProgramRepository adalah kontrak akses data program studi.
 type StudyProgramRepository interface {
 	FindAll(ctx context.Context, q model.ListQuery) ([]model.StudyProgram, int, error)
 	FindByID(ctx context.Context, id int) (model.StudyProgram, error)
@@ -30,7 +29,6 @@ func NewStudyProgramRepository(pool *pgxpool.Pool) StudyProgramRepository {
 
 const studyProgramColumns = "id, name"
 
-// Hanya nilai di peta ini yang boleh masuk ke ORDER BY.
 var studyProgramSortColumns = map[string]string{
 	"id":   "id",
 	"name": "name",
@@ -134,7 +132,7 @@ func (r *studyProgramRepository) Delete(ctx context.Context, id int) error {
 	tag, err := r.pool.Exec(ctx, "DELETE FROM study_programs WHERE id = $1", id)
 	if err != nil {
 		if pgErrorCode(err) == pgForeignKeyViolation {
-			return ErrInUse // masih dipakai mahasiswa, dosen, atau mata kuliah
+			return ErrInUse
 		}
 		return err
 	}

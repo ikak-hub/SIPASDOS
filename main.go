@@ -39,13 +39,11 @@ func main() {
 	periodRepository := repository.NewPeriodRepository(pool)
 	periodService := service.NewPeriodService(periodRepository)
 
-	// Akademik
 	studyProgramService := service.NewStudyProgramService(repository.NewStudyProgramRepository(pool))
 	studentService := service.NewStudentService(repository.NewStudentRepository(pool))
 	lecturerService := service.NewLecturerService(repository.NewLecturerRepository(pool))
 	courseService := service.NewCourseService(repository.NewCourseRepository(pool))
 
-	// Lowongan: VacancyService juga butuh periodRepository untuk memeriksa status periode
 	vacancyService := service.NewVacancyService(repository.NewVacancyRepository(pool), periodRepository)
 
 	services := route.Services{

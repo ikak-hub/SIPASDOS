@@ -7,9 +7,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// Pengujian ini tidak menyalakan server, tidak menyentuh database,
-// dan tidak membuat fiber.Ctx.
-
 func ptr[T any](v T) *T { return &v }
 
 func hasErr(errs map[string]string, field string) bool {

@@ -8,15 +8,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// File ini berisi business rules MURNI untuk data akademik: program studi,
-// profil mahasiswa, profil dosen, dan mata kuliah. Tidak ada fiber.Ctx,
-// tidak ada database; semuanya bisa diuji tanpa server.
-//
-// Pola setiap entitas sama dengan period_rules.go:
-//   ValidateCreateX, ValidateReplaceX, ApplyPatchX, IsEmptyPatchX.
-// Untuk PUT dan PATCH, hasil akhirnya (entitas gabungan) divalidasi ulang
-// dengan fungsi cek yang sama dengan POST, supaya aturannya tidak ganda.
-
 const (
 	maxAcademicNameLength = 100
 	minSemester           = 1
@@ -36,16 +27,12 @@ var (
 	courseCodePattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9-]{1,19}$`)
 )
 
-// StudyProgramSortable, StudentSortable, LecturerSortable, dan CourseSortable
-// adalah kolom yang boleh dipakai pada ?sort=.
 var (
 	StudyProgramSortable = map[string]bool{"id": true, "name": true}
 	StudentSortable      = map[string]bool{"id": true, "nim": true, "semester": true, "ipk": true}
 	LecturerSortable     = map[string]bool{"id": true, "nidn": true}
 	CourseSortable       = map[string]bool{"id": true, "code": true, "name": true}
 )
-
-// ---------- fungsi cek yang dipakai bersama ----------
 
 func checkName(errs map[string]string, field, value string) string {
 	value = strings.TrimSpace(value)
@@ -64,8 +51,6 @@ func checkID(errs map[string]string, field string, value int) {
 	}
 }
 
-// isTwoDecimals memastikan nilai tidak punya lebih dari dua angka desimal,
-// karena kolom NUMERIC(3,2) di database akan membulatkannya diam-diam.
 func isTwoDecimals(v float64) bool {
 	return math.Abs(v*100-math.Round(v*100)) < 1e-6
 }
@@ -85,7 +70,6 @@ func checkSemester(errs map[string]string, value int) {
 	}
 }
 
-// checkNIM mengembalikan NIM yang sudah dirapikan. NIM berupa 8-20 digit.
 func checkNIM(errs map[string]string, value string) string {
 	value = strings.TrimSpace(value)
 	switch {
@@ -97,7 +81,6 @@ func checkNIM(errs map[string]string, value string) string {
 	return value
 }
 
-// checkNIDN mengembalikan NIDN yang sudah dirapikan. NIDN berupa 10 digit.
 func checkNIDN(errs map[string]string, value string) string {
 	value = strings.TrimSpace(value)
 	switch {
@@ -109,7 +92,6 @@ func checkNIDN(errs map[string]string, value string) string {
 	return value
 }
 
-// checkCourseCode mengembalikan kode dalam huruf besar. Contoh: TIF1234, MK-01.
 func checkCourseCode(errs map[string]string, value string) string {
 	value = strings.ToUpper(strings.TrimSpace(value))
 	switch {
@@ -120,8 +102,6 @@ func checkCourseCode(errs map[string]string, value string) string {
 	}
 	return value
 }
-
-// ---------- program studi ----------
 
 func ValidateCreateStudyProgram(
 	req model.CreateStudyProgramRequest,
@@ -161,10 +141,6 @@ func IsEmptyPatchStudyProgram(req model.PatchStudyProgramRequest) bool {
 	return req.Name == nil
 }
 
-// ---------- profil mahasiswa ----------
-
-// checkStudentFields memeriksa field yang boleh diubah dan mengembalikan
-// NIM yang sudah dirapikan.
 func checkStudentFields(
 	errs map[string]string, nim string, programID, semester int, ipk float64,
 ) string {
@@ -223,7 +199,6 @@ func ApplyPatchStudent(
 		updated.IPK = *req.IPK
 	}
 
-	// Entitas gabungan divalidasi dengan aturan yang sama seperti POST.
 	errs := map[string]string{}
 	updated.NIM = checkStudentFields(errs,
 		updated.NIM, updated.StudyProgramID, updated.Semester, updated.IPK)
@@ -234,8 +209,6 @@ func IsEmptyPatchStudent(req model.PatchStudentRequest) bool {
 	return req.NIM == nil && req.StudyProgramID == nil && req.Semester == nil && req.IPK == nil
 }
 
-// CanReadStudent: admin dan dosen boleh melihat profil mana pun;
-// mahasiswa hanya profilnya sendiri.
 func CanReadStudent(role string, userID int, s model.Student) bool {
 	switch role {
 	case model.RoleAdmin, model.RoleLecturer:
@@ -246,8 +219,6 @@ func CanReadStudent(role string, userID int, s model.Student) bool {
 	return false
 }
 
-// CanWriteStudent: admin boleh mengubah profil mana pun; mahasiswa hanya
-// profilnya sendiri; dosen tidak boleh mengubah profil mahasiswa.
 func CanWriteStudent(role string, userID int, s model.Student) bool {
 	switch role {
 	case model.RoleAdmin:
@@ -257,8 +228,6 @@ func CanWriteStudent(role string, userID int, s model.Student) bool {
 	}
 	return false
 }
-
-// ---------- profil dosen ----------
 
 func ValidateCreateLecturer(req model.CreateLecturerRequest) (model.Lecturer, map[string]string) {
 	errs := map[string]string{}
@@ -309,8 +278,6 @@ func ApplyPatchLecturer(
 func IsEmptyPatchLecturer(req model.PatchLecturerRequest) bool {
 	return req.NIDN == nil && req.StudyProgramID == nil
 }
-
-// ---------- mata kuliah ----------
 
 func checkCourseFields(
 	errs map[string]string, code, name string, programID int,

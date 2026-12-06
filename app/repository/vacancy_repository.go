@@ -11,7 +11,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// VacancyRepository adalah kontrak akses data lowongan asdos.
 type VacancyRepository interface {
 	FindAll(ctx context.Context, q model.ListQuery, f model.VacancyFilter) ([]model.Vacancy, int, error)
 	FindByID(ctx context.Context, id int) (model.Vacancy, error)
@@ -30,8 +29,6 @@ func NewVacancyRepository(pool *pgxpool.Pool) VacancyRepository {
 
 const vacancyColumns = "id, period_id, course_id, lecturer_id, quota, min_ipk, description"
 
-// Nama kolom tidak boleh disambung dari input pengguna, jadi hanya nilai
-// di peta ini yang dipakai pada ORDER BY.
 var vacancySortColumns = map[string]string{
 	"id":        "id",
 	"period_id": "period_id",
@@ -123,7 +120,7 @@ func (r *vacancyRepository) Create(ctx context.Context, v model.Vacancy) (model.
 		 RETURNING `+vacancyColumns,
 		v.PeriodID, v.CourseID, v.LecturerID, v.Quota, v.MinIPK, v.Description))
 	if err != nil {
-		return model.Vacancy{}, mapWriteError(err) // FK salah -> ErrBadReference
+		return model.Vacancy{}, mapWriteError(err)
 	}
 	return created, nil
 }
@@ -149,7 +146,7 @@ func (r *vacancyRepository) Delete(ctx context.Context, id int) error {
 	tag, err := r.pool.Exec(ctx, "DELETE FROM vacancies WHERE id = $1", id)
 	if err != nil {
 		if pgErrorCode(err) == pgForeignKeyViolation {
-			return ErrInUse // sudah ada yang melamar
+			return ErrInUse
 		}
 		return err
 	}

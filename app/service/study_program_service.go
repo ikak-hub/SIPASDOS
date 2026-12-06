@@ -12,13 +12,10 @@ import (
 
 const studyProgramEntity = "program studi"
 
-// StudyProgramService menerima *fiber.Ctx (peran controller) dan memanggil business
-// rules di academic_rules.go (peran use case). Polanya sama dengan PeriodService.
 type StudyProgramService struct {
 	repo repository.StudyProgramRepository
 }
 
-// NewStudyProgramService menerima INTERFACE, bukan struct konkret.
 func NewStudyProgramService(repo repository.StudyProgramRepository) *StudyProgramService {
 	return &StudyProgramService{repo: repo}
 }
