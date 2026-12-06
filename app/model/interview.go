@@ -9,3 +9,9 @@ type Interview struct {
 	Location      string    `json:"location"`
 	Notes         string    `json:"notes"`
 }
+
+type ScheduleInterviewRequest struct {
+	ScheduledAt string `json:"scheduled_at"` 
+	Location    string `json:"location"`
+	Notes       string `json:"notes"`
+}
