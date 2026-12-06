@@ -10,6 +10,9 @@ var (
 	ErrNotFound  = errors.New("data tidak ditemukan")
 	ErrDuplicate = errors.New("data sudah ada")
 	ErrInUse     = errors.New("data masih dipakai data lain")
+	// ErrBadReference: INSERT/UPDATE menunjuk data induk yang tidak ada
+	// (pelanggaran FOREIGN KEY), misalnya course_id yang tidak ditemukan.
+	ErrBadReference = errors.New("data rujukan tidak ditemukan")
 )
 
 const (
@@ -28,6 +31,11 @@ func pgErrorCode(err error) string {
 func mapWriteError(err error) error {
 	if pgErrorCode(err) == pgUniqueViolation {
 		return ErrDuplicate
+	}
+	// Pelanggaran FOREIGN KEY pada INSERT/UPDATE berarti data rujukan tidak ada.
+	// (Untuk DELETE, ini berarti ErrInUse dan ditangani di method Delete.)
+	if pgErrorCode(err) == pgForeignKeyViolation {
+		return ErrBadReference
 	}
 	return err
 }
