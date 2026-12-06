@@ -11,7 +11,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// CourseRepository adalah kontrak akses data mata kuliah.
 type CourseRepository interface {
 	FindAll(ctx context.Context, q model.ListQuery, f model.CourseFilter) ([]model.Course, int, error)
 	FindByID(ctx context.Context, id int) (model.Course, error)
@@ -138,7 +137,7 @@ func (r *courseRepository) Delete(ctx context.Context, id int) error {
 	tag, err := r.pool.Exec(ctx, "DELETE FROM courses WHERE id = $1", id)
 	if err != nil {
 		if pgErrorCode(err) == pgForeignKeyViolation {
-			return ErrInUse // masih dipakai lowongan
+			return ErrInUse
 		}
 		return err
 	}

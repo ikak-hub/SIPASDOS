@@ -12,13 +12,10 @@ import (
 
 const lecturerEntity = "data dosen"
 
-// LecturerService menerima *fiber.Ctx (peran controller) dan memanggil business
-// rules di academic_rules.go (peran use case). Polanya sama dengan PeriodService.
 type LecturerService struct {
 	repo repository.LecturerRepository
 }
 
-// NewLecturerService menerima INTERFACE, bukan struct konkret.
 func NewLecturerService(repo repository.LecturerRepository) *LecturerService {
 	return &LecturerService{repo: repo}
 }

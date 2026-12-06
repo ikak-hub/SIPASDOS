@@ -16,13 +16,11 @@ type Services struct {
 	Auth   *service.AuthService
 	Period *service.PeriodService
 
-	// Akademik
 	StudyProgram *service.StudyProgramService
 	Student      *service.StudentService
 	Lecturer     *service.LecturerService
 	Course       *service.CourseService
 
-	// Lowongan
 	Vacancy *service.VacancyService
 
 	// Application *service.ApplicationService
@@ -50,7 +48,6 @@ func Register(app *fiber.App, pool *pgxpool.Pool, s Services, authRequired fiber
 	periods.Patch("/:id", adminOnly, s.Period.Patch)
 	periods.Delete("/:id", adminOnly, s.Period.Delete)
 
-	// Akademik: semua role boleh membaca, hanya admin yang menulis
 	programs := api.Group("/study-programs", authRequired, middleware.RequireJSON)
 	programs.Get("/", s.StudyProgram.List)
 	programs.Get("/:id", s.StudyProgram.Get)
@@ -75,8 +72,6 @@ func Register(app *fiber.App, pool *pgxpool.Pool, s Services, authRequired fiber
 	lecturers.Patch("/:id", adminOnly, s.Lecturer.Patch)
 	lecturers.Delete("/:id", adminOnly, s.Lecturer.Delete)
 
-	// Profil mahasiswa: daftar hanya admin/dosen; mahasiswa mengelola profilnya
-	// sendiri (kepemilikan diperiksa di StudentService lewat rules)
 	students := api.Group("/students", authRequired, middleware.RequireJSON)
 	students.Get("/", adminOrLecturer, s.Student.List)
 	students.Get("/:id", s.Student.Get)
@@ -85,7 +80,6 @@ func Register(app *fiber.App, pool *pgxpool.Pool, s Services, authRequired fiber
 	students.Patch("/:id", adminOrStudent, s.Student.Patch)
 	students.Delete("/:id", adminOrStudent, s.Student.Delete)
 
-	// Lowongan: semua role boleh membaca, dosen dan admin yang mengelola
 	vacancies := api.Group("/vacancies", authRequired, middleware.RequireJSON)
 	vacancies.Get("/", s.Vacancy.List)
 	vacancies.Get("/:id", s.Vacancy.Get)

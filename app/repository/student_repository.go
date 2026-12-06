@@ -11,7 +11,6 @@ import (
 	"sipasdos/app/model"
 )
 
-// StudentRepository adalah kontrak akses data profil mahasiswa.
 type StudentRepository interface {
 	FindAll(ctx context.Context, q model.ListQuery) ([]model.Student, int, error)
 	FindByID(ctx context.Context, id int) (model.Student, error)
@@ -116,7 +115,6 @@ func (r *studentRepository) Create(ctx context.Context, s model.Student) (model.
 	return created, nil
 }
 
-// Update tidak mengubah user_id: pemilik profil tetap sama.
 func (r *studentRepository) Update(ctx context.Context, s model.Student) (model.Student, error) {
 	updated, err := scanStudent(r.pool.QueryRow(ctx,
 		`UPDATE students
@@ -137,7 +135,7 @@ func (r *studentRepository) Delete(ctx context.Context, id int) error {
 	tag, err := r.pool.Exec(ctx, "DELETE FROM students WHERE id = $1", id)
 	if err != nil {
 		if pgErrorCode(err) == pgForeignKeyViolation {
-			return ErrInUse // masih punya lamaran
+			return ErrInUse
 		}
 		return err
 	}

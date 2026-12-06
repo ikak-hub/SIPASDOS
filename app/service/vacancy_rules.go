@@ -6,19 +6,12 @@ import (
 	"sipasdos/app/model"
 )
 
-// Business rules MURNI untuk lowongan asdos. Tidak menyentuh Fiber maupun
-// database. Aturan yang butuh data periode (status closed) menerima periode
-// sebagai argumen; service-lah yang mengambilnya dari repository.
-
 const maxDescriptionLength = 1000
 
-// VacancySortable adalah kolom yang boleh dipakai pada ?sort=.
 var VacancySortable = map[string]bool{
 	"id": true, "period_id": true, "course_id": true, "quota": true, "min_ipk": true,
 }
 
-// checkVacancyFields memeriksa seluruh field lowongan dan mengembalikan
-// deskripsi yang sudah dirapikan.
 func checkVacancyFields(
 	errs map[string]string, v model.Vacancy,
 ) string {
@@ -38,8 +31,6 @@ func checkVacancyFields(
 	return desc
 }
 
-// CheckPeriodAcceptsVacancy menolak perubahan lowongan pada periode closed.
-// Mengembalikan pesan error dan false bila ditolak.
 func CheckPeriodAcceptsVacancy(period model.RecruitmentPeriod) (string, bool) {
 	if period.Status == model.PeriodClosed {
 		return "periode rekrutmen sudah ditutup", false

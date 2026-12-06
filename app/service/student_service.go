@@ -12,19 +12,14 @@ import (
 
 const studentEntity = "profil mahasiswa"
 
-// StudentService menerima *fiber.Ctx (peran controller) dan memanggil business
-// rules di academic_rules.go (peran use case). Polanya sama dengan PeriodService.
 type StudentService struct {
 	repo repository.StudentRepository
 }
 
-// NewStudentService menerima INTERFACE, bukan struct konkret.
 func NewStudentService(repo repository.StudentRepository) *StudentService {
 	return &StudentService{repo: repo}
 }
 
-// allowed membaca identitas dari JWT (diisi middleware) lalu bertanya pada
-// aturan murni apakah role dan pemilik profil ini boleh melakukan aksinya.
 func (s *StudentService) allowed(
 	c *fiber.Ctx, profile model.Student, rule func(string, int, model.Student) bool,
 ) bool {
@@ -78,7 +73,6 @@ func (s *StudentService) Create(c *fiber.Ctx) error {
 		return helper.Fail(c, fiber.StatusBadRequest, "body harus berupa JSON yang valid")
 	}
 
-	// Mahasiswa hanya boleh membuat profil untuk akunnya sendiri.
 	if uid, role, ok := helper.CurrentUser(c); ok && role == model.RoleStudent {
 		req.UserID = uid
 	}
