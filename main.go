@@ -45,6 +45,13 @@ func main() {
 	courseService := service.NewCourseService(repository.NewCourseRepository(pool))
 
 	vacancyService := service.NewVacancyService(repository.NewVacancyRepository(pool), periodRepository)
+	appRepo := repository.NewApplicationRepository(pool)
+	ivRepo := repository.NewInterviewRepository(pool)
+	assessRepo := repository.NewAssessmentRepository(pool)
+	notifRepo := repository.NewNotificationRepository(pool)
+
+	applicationService := service.NewApplicationService(appRepo, notifRepo)
+	selectionService := service.NewSelectionService(appRepo, ivRepo, assessRepo, notifRepo)
 
 	services := route.Services{
 		Auth:   authService,
@@ -56,6 +63,8 @@ func main() {
 		Course:       courseService,
 
 		Vacancy: vacancyService,
+		Application: applicationService,
+		Selection:   selectionService,
 	}
 
 	app := config.NewApp(logger, pool, services, jwtSecret)
